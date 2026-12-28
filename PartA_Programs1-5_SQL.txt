@@ -1,0 +1,306 @@
+Program 1
+
+CREATE DATABASE lab1;
+USE lab1;
+
+CREATE TABLE Employee (
+    EMPNO INT,
+    ENAME VARCHAR(20),
+    JOB VARCHAR(20),
+    MANAGER_NO INT,
+    SAL DECIMAL(8,2),
+    COMMISSION DECIMAL(8,2)
+);
+
+CREATE USER 'emp_user'@'localhost' IDENTIFIED BY 'Emp@1234';
+GRANT ALL PRIVILEGES ON lab1.* TO 'emp_user'@'localhost';
+SHOW GRANTS FOR 'emp_user'@'localhost';
+
+START TRANSACTION;
+INSERT INTO Employee VALUES
+    (101, 'Ravi', 'Manager', NULL, 75000, 5000),
+    (102, 'Asha', 'Developer', 101, 50000, 2000),
+    (103, 'Kiran', 'Tester', 101, 40000, NULL);
+SELECT * FROM Employee;
+ROLLBACK;
+SELECT * FROM Employee;
+
+ALTER TABLE Employee ADD PRIMARY KEY (EMPNO);
+ALTER TABLE Employee MODIFY ENAME VARCHAR(20) NOT NULL;
+DESC Employee;
+
+INSERT INTO Employee VALUES
+    (101, 'Ravi', 'Manager', NULL, 75000, 5000),
+    (102, 'Asha', 'Developer', 101, 50000, 2000),
+    (103, 'Kiran', 'Tester', 101, 40000, NULL);
+INSERT INTO Employee VALUES (NULL, 'Meena', 'Clerk', 101, 25000, NULL);
+-- ERROR 1048 (23000): Column 'EMPNO' cannot be null
+INSERT INTO Employee VALUES (104, NULL, 'Clerk', 101, 25000, NULL);
+-- ERROR 1048 (23000): Column 'ENAME' cannot be null
+INSERT INTO Employee VALUES (104, 'Meena', 'Clerk', NULL, 25000, NULL);
+SELECT * FROM Employee;
+
+====================================================================
+
+Program 2
+
+CREATE DATABASE lab2;
+USE lab2;
+
+CREATE TABLE Employee (
+    EMPNO INT PRIMARY KEY,
+    ENAME VARCHAR(20) NOT NULL,
+    JOB VARCHAR(20),
+    MGR INT,
+    SAL DECIMAL(8,2)
+);
+
+ALTER TABLE Employee
+    ADD COMMISSION DECIMAL(7,2) DEFAULT 0,
+    ADD CONSTRAINT chk_comm CHECK (COMMISSION >= 0);
+DESC Employee;
+
+INSERT INTO Employee VALUES (106, 'Test', 'Clerk', 101, 20000, -50);
+-- ERROR 3819 (HY000): Check constraint 'chk_comm' is violated.
+
+INSERT INTO Employee VALUES
+    (101, 'Ravi', 'Manager', NULL, 75000, 5000),
+    (102, 'Asha', 'Developer', 101, 50000, 2000),
+    (103, 'Kiran', 'Tester', 101, 40000, 1000),
+    (104, 'Meena', 'Developer', 101, 52000, 1500),
+    (105, 'Arjun', 'Clerk', 102, 25000, 0);
+SELECT * FROM Employee;
+
+ALTER TABLE Employee MODIFY JOB VARCHAR(30);
+UPDATE Employee SET JOB = 'Senior Developer' WHERE EMPNO = 102;
+SELECT EMPNO, ENAME, JOB FROM Employee;
+
+ALTER TABLE Employee RENAME COLUMN MGR TO MANAGER_NO;
+DESC Employee;
+
+DELETE FROM Employee WHERE EMPNO = 105;
+SELECT * FROM Employee;
+
+====================================================================
+
+Program 3
+
+CREATE DATABASE company;
+USE company;
+
+CREATE TABLE DEPARTMENT (
+    DNo INT PRIMARY KEY,
+    DName VARCHAR(20) NOT NULL,
+    MgrSSN CHAR(3),
+    MgrStartDate DATE
+);
+
+CREATE TABLE EMPLOYEE (
+    SSN CHAR(3) PRIMARY KEY,
+    Name VARCHAR(30) NOT NULL,
+    Address VARCHAR(20),
+    Sex CHAR(1),
+    Salary INT,
+    SuperSSN CHAR(3),
+    DNo INT,
+    FOREIGN KEY (SuperSSN) REFERENCES EMPLOYEE(SSN),
+    FOREIGN KEY (DNo) REFERENCES DEPARTMENT(DNo)
+);
+
+ALTER TABLE DEPARTMENT ADD FOREIGN KEY (MgrSSN) REFERENCES EMPLOYEE(SSN);
+
+CREATE TABLE DLOCATION (
+    DNo INT,
+    DLoc VARCHAR(20),
+    PRIMARY KEY (DNo, DLoc),
+    FOREIGN KEY (DNo) REFERENCES DEPARTMENT(DNo)
+);
+
+CREATE TABLE PROJECT (
+    PNo INT PRIMARY KEY,
+    PName VARCHAR(20) NOT NULL,
+    PLocation VARCHAR(20),
+    DNo INT,
+    FOREIGN KEY (DNo) REFERENCES DEPARTMENT(DNo)
+);
+
+CREATE TABLE WORKS_ON (
+    SSN CHAR(3),
+    PNo INT,
+    Hours DECIMAL(4,1),
+    PRIMARY KEY (SSN, PNo),
+    FOREIGN KEY (SSN) REFERENCES EMPLOYEE(SSN),
+    FOREIGN KEY (PNo) REFERENCES PROJECT(PNo)
+);
+
+INSERT INTO DEPARTMENT (DNo, DName) VALUES
+    (1, 'Headquarters'), (4, 'Accounts'), (5, 'Research');
+
+INSERT INTO EMPLOYEE VALUES
+    ('E01', 'Ravi Kumar', 'Bengaluru', 'M', 1200000, NULL, 1),
+    ('E02', 'John Scott', 'Mysuru', 'M', 900000, 'E01', 5),
+    ('E03', 'Asha Rao', 'Bengaluru', 'F', 650000, 'E02', 5),
+    ('E04', 'Kiran Shetty', 'Mangaluru', 'M', 700000, 'E02', 5),
+    ('E05', 'Meena Iyer', 'Bengaluru', 'F', 550000, 'E02', 5),
+    ('E06', 'Arjun Nair', 'Hubballi', 'M', 620000, 'E02', 5),
+    ('E07', 'Neha Gupta', 'Bengaluru', 'F', 480000, 'E02', 5),
+    ('E08', 'Suresh Patil', 'Belagavi', 'M', 800000, 'E01', 4),
+    ('E09', 'Lata Menon', 'Bengaluru', 'F', 500000, 'E08', 4),
+    ('E10', 'Prakash Jain', 'Mysuru', 'M', 450000, 'E08', 4);
+
+UPDATE DEPARTMENT SET MgrSSN = 'E01', MgrStartDate = '2020-06-01' WHERE DNo = 1;
+UPDATE DEPARTMENT SET MgrSSN = 'E08', MgrStartDate = '2022-01-15' WHERE DNo = 4;
+UPDATE DEPARTMENT SET MgrSSN = 'E02', MgrStartDate = '2021-04-10' WHERE DNo = 5;
+
+INSERT INTO DLOCATION VALUES
+    (1, 'Bengaluru'), (4, 'Bengaluru'), (5, 'Bengaluru'), (5, 'Mysuru');
+
+INSERT INTO PROJECT VALUES
+    (1, 'IoT', 'Bengaluru', 5),
+    (2, 'ProductX', 'Mysuru', 5),
+    (3, 'Payroll', 'Bengaluru', 4),
+    (4, 'Reorganization', 'Bengaluru', 1);
+
+INSERT INTO WORKS_ON VALUES
+    ('E01', 4, 10), ('E02', 4, 5), ('E03', 1, 20), ('E03', 2, 15),
+    ('E04', 1, 25), ('E04', 2, 10), ('E05', 1, 30), ('E06', 2, 35),
+    ('E07', 1, 40), ('E08', 3, 20), ('E09', 3, 35), ('E10', 3, 40);
+
+(SELECT DISTINCT P.PNo
+ FROM PROJECT P, DEPARTMENT D, EMPLOYEE E
+ WHERE P.DNo = D.DNo AND D.MgrSSN = E.SSN AND E.Name LIKE '%Scott')
+UNION
+(SELECT DISTINCT W.PNo
+ FROM WORKS_ON W, EMPLOYEE E
+ WHERE W.SSN = E.SSN AND E.Name LIKE '%Scott');
+
+SELECT E.Name, E.Salary AS Old_Salary, E.Salary * 1.1 AS New_Salary
+FROM EMPLOYEE E, WORKS_ON W, PROJECT P
+WHERE E.SSN = W.SSN AND W.PNo = P.PNo AND P.PName = 'IoT';
+
+SELECT SUM(E.Salary) AS Total, MAX(E.Salary) AS Maximum,
+       MIN(E.Salary) AS Minimum, AVG(E.Salary) AS Average
+FROM EMPLOYEE E, DEPARTMENT D
+WHERE E.DNo = D.DNo AND D.DName = 'Accounts';
+
+SELECT E.Name
+FROM EMPLOYEE E
+WHERE NOT EXISTS (
+    SELECT P.PNo FROM PROJECT P
+    WHERE P.DNo = 5
+    AND NOT EXISTS (
+        SELECT * FROM WORKS_ON W
+        WHERE W.SSN = E.SSN AND W.PNo = P.PNo));
+
+SELECT DNo, COUNT(*) AS Employees_Above_6L
+FROM EMPLOYEE
+WHERE Salary > 600000
+  AND DNo IN (SELECT DNo FROM EMPLOYEE
+              GROUP BY DNo
+              HAVING COUNT(*) > 5)
+GROUP BY DNo;
+
+====================================================================
+
+Program 4
+
+CREATE DATABASE lab4;
+USE lab4;
+
+CREATE TABLE CUSTOMERS (
+    ID INT PRIMARY KEY,
+    NAME VARCHAR(20) NOT NULL,
+    AGE INT,
+    ADDRESS VARCHAR(25),
+    SALARY DECIMAL(10,2)
+);
+
+CREATE TABLE SALARY_LOG (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    operation VARCHAR(6),
+    cust_id INT,
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    difference DECIMAL(10,2)
+);
+
+INSERT INTO CUSTOMERS VALUES
+    (1, 'Ramesh', 32, 'Bengaluru', 20000),
+    (2, 'Khilan', 25, 'Mysuru', 15000),
+    (3, 'Kaushik', 23, 'Hubballi', 20000);
+
+DELIMITER $$
+CREATE TRIGGER cust_after_insert AFTER INSERT ON CUSTOMERS
+FOR EACH ROW
+BEGIN
+    INSERT INTO SALARY_LOG (operation, cust_id, old_salary, new_salary, difference)
+    VALUES ('INSERT', NEW.ID, NULL, NEW.SALARY, NEW.SALARY);
+END$$
+
+CREATE TRIGGER cust_after_update AFTER UPDATE ON CUSTOMERS
+FOR EACH ROW
+BEGIN
+    INSERT INTO SALARY_LOG (operation, cust_id, old_salary, new_salary, difference)
+    VALUES ('UPDATE', NEW.ID, OLD.SALARY, NEW.SALARY, NEW.SALARY - OLD.SALARY);
+END$$
+
+CREATE TRIGGER cust_after_delete AFTER DELETE ON CUSTOMERS
+FOR EACH ROW
+BEGIN
+    INSERT INTO SALARY_LOG (operation, cust_id, old_salary, new_salary, difference)
+    VALUES ('DELETE', OLD.ID, OLD.SALARY, NULL, -OLD.SALARY);
+END$$
+DELIMITER ;
+
+INSERT INTO CUSTOMERS VALUES (4, 'Chaitali', 25, 'Mangaluru', 6500);
+UPDATE CUSTOMERS SET SALARY = SALARY + 500 WHERE ID = 2;
+DELETE FROM CUSTOMERS WHERE ID = 3;
+SELECT * FROM SALARY_LOG;
+SELECT * FROM CUSTOMERS;
+
+====================================================================
+
+Program 5
+
+CREATE DATABASE lab5;
+USE lab5;
+
+CREATE TABLE Employee (
+    E_id INT PRIMARY KEY,
+    E_name VARCHAR(20),
+    Age INT,
+    Salary DECIMAL(10,2)
+);
+
+INSERT INTO Employee VALUES
+    (1, 'Asha', 28, 45000),
+    (2, 'Ravi', 35, 60000),
+    (3, 'Kiran', 30, 52000),
+    (4, 'Meena', 26, 40000);
+
+DELIMITER $$
+CREATE PROCEDURE show_employees()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_id INT;
+    DECLARE v_name VARCHAR(20);
+    DECLARE v_age INT;
+    DECLARE v_salary DECIMAL(10,2);
+    DECLARE emp_cursor CURSOR FOR
+        SELECT E_id, E_name, Age, Salary FROM Employee;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+    OPEN emp_cursor;
+    read_loop: LOOP
+        FETCH emp_cursor INTO v_id, v_name, v_age, v_salary;
+        IF done = 1 THEN
+            LEAVE read_loop;
+        END IF;
+        SELECT v_id AS E_id, v_name AS E_name, v_age AS Age, v_salary AS Salary;
+    END LOOP;
+    CLOSE emp_cursor;
+END$$
+DELIMITER ;
+
+CALL show_employees();
+
+====================================================================
