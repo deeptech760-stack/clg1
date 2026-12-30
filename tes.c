@@ -427,3 +427,143 @@ int main(){
     return 0;
 }
 */
+
+/*
+================================================================
+Program 5: Hashing employee records: H(K) = K mod m,
+collisions by linear probing
+================================================================
+
+/* Hashing employee records: H(K) = K mod m, collisions by linear probing */
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100             /* 2-digit addresses: 00 to 99 */
+
+struct Employee {
+    int key;                /* 4-digit key; 0 means slot is empty */
+    char name[30];
+};
+
+struct Employee HT[MAX];
+int m, count = 0;
+
+/* Read an integer; discard invalid input, stop at end of input */
+int readInt(void)
+{
+    int value, status, c;
+
+    while ((status = scanf("%d", &value)) != 1) {
+        if (status == EOF)
+            exit(0);
+        while ((c = getchar()) != '\n' && c != EOF)
+            ;
+        printf("Invalid input. Enter a number: ");
+    }
+    return value;
+}
+
+int hashKey(int key)
+{
+    return key % m;
+}
+
+int readKey(void)
+{
+    int key;
+
+    printf("Enter the 4-digit key: ");
+    while ((key = readInt()) < 1000 || key > 9999)
+        printf("Key must have 4 digits. Enter again: ");
+    return key;
+}
+
+/* Returns the address of the key, or -1 if it is not present */
+int search(int key)
+{
+    int i, addr, home = hashKey(key);
+
+    for (i = 0; i < m; i++) {
+        addr = (home + i) % m;
+        if (HT[addr].key == 0)
+            return -1;
+        if (HT[addr].key == key)
+            return addr;
+    }
+    return -1;
+}
+
+void insert(void)
+{
+    int key, addr;
+
+    if (count == m) {
+        printf("Hash table is full\n");
+        return;
+    }
+    key = readKey();
+    if (search(key) != -1) {
+        printf("Key %d already exists\n", key);
+        return;
+    }
+    addr = hashKey(key);
+    while (HT[addr].key != 0) {
+        printf("Collision at address %02d\n", addr);
+        addr = (addr + 1) % m;          /* linear probing */
+    }
+    HT[addr].key = key;
+    printf("Enter employee name: ");
+    if (scanf(" %29[^\n]", HT[addr].name) != 1)
+        exit(0);
+    count++;
+    printf("Record stored at address %02d\n", addr);
+}
+
+void display(void)
+{
+    int i;
+
+    printf("\nAddress  Key   Name\n");
+    for (i = 0; i < m; i++) {
+        if (HT[i].key == 0)
+            printf("  %02d     ----  (empty)\n", i);
+        else
+            printf("  %02d     %d  %s\n", i, HT[i].key, HT[i].name);
+    }
+}
+
+int main(void)
+{
+    int choice, key, addr;
+
+    printf("Enter the size of hash table m (1-%d): ", MAX);
+    while ((m = readInt()) < 1 || m > MAX)
+        printf("Enter a value from 1 to %d: ", MAX);
+
+    while (1) {
+        printf("\n1.Insert  2.Search  3.Display  4.Exit\nEnter your choice: ");
+        choice = readInt();
+
+        switch (choice) {
+        case 1:
+            insert();
+            break;
+        case 2:
+            key = readKey();
+            addr = search(key);
+            if (addr == -1)
+                printf("Record not found\n");
+            else
+                printf("Found at address %02d: %d %s\n", addr, key, HT[addr].name);
+            break;
+        case 3:
+            display();
+            break;
+        case 4:
+            return 0;
+        default:
+            printf("Invalid choice\n");
+        }
+    }
+}
+*/
