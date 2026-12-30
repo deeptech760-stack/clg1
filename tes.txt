@@ -1,4 +1,6 @@
-// Program 1: Floyd-Warshall - Final cheapest fare matrix
+========
+Program 1: Floyd-Warshall - Final cheapest fare matrix
+========
 #include <stdio.h>
 
 #define INF 9999
@@ -44,12 +46,9 @@ int main() {
     return 0;
 }
 
-/*
-================================================================
-Program 2: Binary Search Tree (BST) - insert, inorder, preorder,
-postorder and search
-================================================================
-
+========
+Program 2: Binary Search Tree (BST) - insert, inorder, preorder, postorder and search
+========
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -187,14 +186,10 @@ int main() {
 
     return 0;
 }
-*/
 
-/*
-================================================================
-Program 3: Doubly Linked List (DLL) - insert/delete at front
-and end, display
-================================================================
-
+========
+Program 3: Doubly Linked List (DLL) - insert/delete at front and end, display
+========
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -346,13 +341,10 @@ int main() {
 
     return 0;
 }
-*/
 
-/*
-================================================================
+========
 Program 4: Stack using Linked List - push, pop, display
-================================================================
-
+========
 #include <stdio.h>
 #include <stdlib.h>
 struct node{
@@ -426,14 +418,10 @@ int main(){
     }while(choice!=4);
     return 0;
 }
-*/
 
-/*
-================================================================
-Program 5: Hashing employee records: H(K) = K mod m,
-collisions by linear probing
-================================================================
-
+========
+Program 5: Hashing employee records: H(K) = K mod m, collisions by linear probing
+========
 /* Hashing employee records: H(K) = K mod m, collisions by linear probing */
 #include <stdio.h>
 #include <stdlib.h>
@@ -566,4 +554,3 @@ int main(void)
         }
     }
 }
-*/
