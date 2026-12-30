@@ -188,3 +188,162 @@ int main() {
     return 0;
 }
 */
+
+/*
+================================================================
+Program 3: Doubly Linked List (DLL) - insert/delete at front
+and end, display
+================================================================
+
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node {
+    int data;
+    struct node *prev, *next;
+};
+
+struct node *start = NULL;
+
+void insertFront() {
+    struct node *newnode;
+
+    newnode = (struct node *)malloc(sizeof(struct node));
+
+    printf("Enter value: ");
+    scanf("%d", &newnode->data);
+
+    newnode->prev = NULL;
+    newnode->next = start;
+
+    if (start != NULL) {
+        start->prev = newnode;
+    }
+
+    start = newnode;
+
+    printf("Inserted at front\n");
+}
+
+void insertEnd() {
+    struct node *newnode, *temp;
+
+    newnode = (struct node *)malloc(sizeof(struct node));
+
+    printf("Enter value: ");
+    scanf("%d", &newnode->data);
+
+    newnode->next = NULL;
+
+    if (start == NULL) {
+        newnode->prev = NULL;
+        start = newnode;
+    }
+    else {
+        temp = start;
+
+        while (temp->next != NULL) {
+            temp = temp->next;
+        }
+
+        temp->next = newnode;
+        newnode->prev = temp;
+    }
+
+    printf("Inserted at end\n");
+}
+
+void deleteFront() {
+    struct node *temp;
+
+    if (start == NULL) {
+        printf("List is empty\n");
+    }
+    else {
+        temp = start;
+
+        printf("Deleted element: %d\n", temp->data);
+
+        start = start->next;
+
+        if (start != NULL) {
+            start->prev = NULL;
+        }
+
+        free(temp);
+    }
+}
+
+void deleteEnd() {
+    struct node *temp;
+
+    if (start == NULL) {
+        printf("List is empty\n");
+    }
+    else {
+        temp = start;
+
+        while (temp->next != NULL) {
+            temp = temp->next;
+        }
+
+        printf("Deleted element: %d\n", temp->data);
+
+        if (temp->prev == NULL) {
+            start = NULL;
+        }
+        else {
+            temp->prev->next = NULL;
+        }
+
+        free(temp);
+    }
+}
+
+void display() {
+    struct node *temp;
+
+    if (start == NULL) {
+        printf("List is empty\n");
+    }
+    else {
+        temp = start;
+
+        printf("DLL elements:\n");
+
+        while (temp != NULL) {
+            printf("%d\n", temp->data);
+            temp = temp->next;
+        }
+    }
+}
+
+int main() {
+    int choice;
+
+    do {
+        printf("\n1. Insert at Front\n");
+        printf("2. Insert at End\n");
+        printf("3. Delete at Front\n");
+        printf("4. Delete at End\n");
+        printf("5. Display\n");
+        printf("6. Exit\n");
+
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: insertFront(); break;
+            case 2: insertEnd(); break;
+            case 3: deleteFront(); break;
+            case 4: deleteEnd(); break;
+            case 5: display(); break;
+            case 6: printf("Exiting...\n"); break;
+            default: printf("Invalid choice\n");
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
+*/
